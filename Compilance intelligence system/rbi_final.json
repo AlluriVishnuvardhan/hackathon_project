@@ -1,0 +1,31 @@
+﻿{
+  "source": "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx",
+  "total_extracted": 5,
+  "circulars": [
+    {
+      "title": "Guidelines to facilitate faster cross-border inward payments",
+      "pdf_link": "https://rbidocs.rbi.org.in/rdocs/Notification/PDFs/NT083C6ADC9FA8C24AB29757536C709EA939.PDF",
+      "detail_url": "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13367"
+    },
+    {
+      "title": "Limits for investment in debt and sale of Credit Default Swaps by Foreign Portfolio Investors (FPIs)",
+      "pdf_link": "https://rbidocs.rbi.org.in/rdocs/Notification/PDFs/NT071E04EF8ADA5E444B865AFAC3F1AD85F5.PDF",
+      "detail_url": "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13366"
+    },
+    {
+      "title": "Floating Rate Savings Bonds, 2020 (Taxable) - FRSB 2020 (T) - Operational Guidelines",
+      "pdf_link": "https://rbidocs.rbi.org.in/rdocs/Notification/PDFs/06NT29AAEE6D991D446B9142DF898BF21D68.PDF",
+      "detail_url": "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13365"
+    },
+    {
+      "title": "Memorandum of Instructions governing money changing activities û Location of Forex Counters in International Airports in India",
+      "pdf_link": "https://rbidocs.rbi.org.in/rdocs/Notification/PDFs/APDIR04020420266F9D9C9439404E2AA9005E7A55A2B4D5.PDF",
+      "detail_url": "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13364"
+    },
+    {
+      "title": "Risk Management and Inter-Bank Dealings ( Revised )",
+      "pdf_link": "https://rbidocs.rbi.org.in/rdocs/Notification/PDFs/APDIR04D586D4D4A17E42759C682D2F7513F918.PDF",
+      "detail_url": "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13363"
+    }
+  ]
+}
