@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compliance Hub</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    
+    :root {
+        --bg-color: #FDF8F4;
+        --sidebar-bg: #FDF8F4;
+        --sidebar-active: #DFCDA5;
+        --card-bg: #FFFFFF;
+        --text-dark: #1F1F1F;
+        --text-muted: #6B7280;
+        --border-color: #EAE0D5;
+        
+        --primary: #D19A5B;
+        --primary-hover: #B8854D;
+        
+        --safe: #22C55E;
+        --medium: #EAB308;
+        --high: #EF4444;
+        
+        --radius: 12px;
+        --shadow: 0 2px 4px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+    
+    body { background-color: var(--bg-color); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+
+    /* Sidebar */
+    .sidebar { width: 250px; background-color: var(--sidebar-bg); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 1.5rem 1rem; }
+    .sidebar-logo { display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem; font-weight: 700; color: var(--high); margin-bottom: 2rem; padding: 0 1rem; }
+    .sidebar-logo svg { flex-shrink: 0; }
+    
+    .sidebar-menu { list-style: none; display: flex; flex-direction: column; gap: 0.25rem; }
+    .sidebar-item { padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-weight: 500; display: flex; align-items: center; gap: 0.75rem; color: var(--text-dark); }
+    .sidebar-item:hover { background-color: rgba(223, 205, 165, 0.3); }
+    .sidebar-item.active { background-color: var(--sidebar-active); font-weight: 600; }
+
+    /* Main Area */
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    
+    .top-header { height: 70px; background-color: var(--bg-color); display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; border-bottom: 1px solid var(--border-color); }
+    .header-title { font-size: 1.5rem; font-weight: 600; }
+    .search-bar { padding: 0.5rem 1rem; padding-left: 2.5rem; border: 1px solid var(--border-color); border-radius: 999px; width: 300px; background: white url('data:image/svg+xml,<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%236B7280" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 12px center; outline: none; }
+    
+    .content-area { padding: 2rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1.5rem; }
+    
+    /* SPA Views */
+    .view { display: none; flex-direction: column; gap: 1.5rem; animation: fadeIn 0.3s ease; }
+    .view.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card { background-color: var(--card-bg); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); border: 1px solid #F3F4F6; }
+    .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-dark); display: flex; justify-content: space-between; align-items: center; }
+
+    /* Grid Layouts */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    
+    /* Dashboard Specific */
+    .summary-card { text-align: left; padding: 1.25rem; border-radius: var(--radius); border: 1px solid var(--border-color); background: white; }
+    .summary-value { font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .summary-label { color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+
+    .arc-container { position: relative; width: 200px; height: 110px; margin: 0 auto; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; }
+    .arc-text { position: absolute; text-align: center; bottom: 0; }
+    .arc-score { font-size: 2.5rem; font-weight: 700; line-height: 1; }
+    .arc-status { font-size: 0.85rem; color: var(--safe); font-weight: 600; }
+
+    .prog-bar { height: 12px; background: #F3F4F6; border-radius: 999px; overflow: hidden; margin-top: 0.5rem; }
+    .prog-fill { height: 100%; border-radius: 999px; }
+
+    .highlight-item { margin-bottom: 1rem; }
+    .highlight-head { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 500; }
+
+    /* Run Analysis Page */
+    .analysis-container { max-width: 800px; margin: 0 auto; width: 100%; }
+    .btn-primary { background: var(--text-dark); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+    .select-input { padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); font-size: 1rem; font-weight: 500; outline: none; flex: 1; max-width: 300px; }
+    
+    .report-section { display: none; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+    .status-banner { padding: 2rem; border-radius: 12px; text-align: center; color: white; margin-bottom: 1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .status-banner.high { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .status-banner.medium { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .status-banner.safe { background: linear-gradient(135deg, #10b981, #059669); }
+    .banner-title { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .banner-subtitle { font-size: 1.1rem; font-weight: 500; opacity: 0.9; }
+
+    .data-card { background: #fafafa; border: 1px solid #eaeaea; border-radius: 8px; padding: 1.5rem; }
+    .data-label { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 0.75rem; letter-spacing: 0.05em; }
+    .data-value { font-size: 1rem; color: var(--text-dark); line-height: 1.6; font-weight: 500; white-space: pre-wrap; }
+    .data-value.financial { color: var(--high); font-size: 1.5rem; font-weight: 700; }
+
+    /* Tables & Lists */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th, .data-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+    .data-table th { color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
+    .badge { padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-high { background: #fee2e2; color: var(--high); }
+    .badge-med { background: #fef3c7; color: var(--medium); }
+    .badge-safe { background: #d1fae5; color: var(--safe); }
+    .btn-sm { padding: 0.4rem 0.8rem; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+
+    /* Forms */
+    .form-group { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .form-label { font-size: 0.9rem; font-weight: 600; }
+    .form-input { padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); font-size: 0.95rem; }
+
+    /* Custom colored cards for Alerts */
+    .alert-card.high { background: #FEF2F2; border-color: #FCA5A5; }
+    .alert-card.medium { background: #FFFBEB; border-color: #FCD34D; }
+    .alert-card h4 { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-7l-2-2"></path><path d="M17 8v.5a3.5 3.5 0 1 1-7 0V8a5 5 0 0 1 10 0v.5a3.5 3.5 0 1 1-7 0V8"></path></svg>
+        Company
+    </div>
+    <ul class="sidebar-menu">
+        <li class="sidebar-item active" id="nav-dashboard" onclick="switchView('dashboard')">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg> Dashboard
+        </li>
+        <li class="sidebar-item" id="nav-run-analysis" onclick="switchView('run-analysis')">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Run Analysis
+        </li>
+        <li class="sidebar-item" id="nav-reports" onclick="switchView('reports')">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> Reports
+        </li>
+        <li class="sidebar-item" id="nav-alerts" onclick="switchView('alerts')">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg> Alerts
+        </li>
+        <li class="sidebar-item" id="nav-documents" onclick="switchView('documents')">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg> Documents
+        </li>
+        <li class="sidebar-item" id="nav-settings" onclick="switchView('settings')">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> Settings
+        </li>
+    </ul>
+</aside>
+
+<main class="main-wrapper">
+    <header class="top-header">
+        <div class="header-title" id="page-title">Compliance Hub</div>
+        <input type="text" class="search-bar" placeholder="Search Compliance Hub...">
+        <div style="display:flex; align-items:center; gap: 1rem;">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <div style="width: 32px; height: 32px; background: #ddd; border-radius: 50%;"></div>
+        </div>
+    </header>
+
+    <div class="content-area">
+        
+        <!-- 1. DASHBOARD VIEW -->
+        <div id="view-dashboard" class="view active">
+            <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem; margin-top: -0.5rem;">Compliance Health Summary</h2>
+            
+            <div class="grid-3" style="margin-bottom: 1rem;">
+                <div class="summary-card">
+                    <div class="summary-value" style="color: var(--text-dark);">2,450</div>
+                    <div class="summary-label">Total Regulations Processed</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-value" style="color: var(--high);">3</div>
+                    <div class="summary-label">High Risk Issues</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-value" style="color: var(--safe);">124</div>
+                    <div class="summary-label">Reports Generated</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title">Overall Compliance Score</div>
+                    <div class="arc-container">
+                        <!-- Half Circle Arc -->
+                        <svg viewBox="0 0 200 100" width="100%" height="100%">
+                            <path d="M 20 90 A 70 70 0 0 1 180 90" fill="none" stroke="#F3F4F6" stroke-width="20" stroke-linecap="round"/>
+                            <path d="M 20 90 A 70 70 0 0 1 180 90" fill="none" stroke="url(#arcGrad)" stroke-width="20" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="33"/>
+                            <defs>
+                                <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#EF4444" />
+                                    <stop offset="50%" stop-color="#EAB308" />
+                                    <stop offset="100%" stop-color="#22C55E" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="arc-text">
+                            <div class="arc-score">85%</div>
+                            <div class="arc-status">Excellent</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Category Highlights</div>
+                    <div class="highlight-item">
+                        <div class="highlight-head"><span>RBI Compliance</span> <span style="color:var(--text-muted)">80%</span></div>
+                        <div class="prog-bar"><div class="prog-fill" style="width: 80%; background: var(--safe);"></div></div>
+                    </div>
+                    <div class="highlight-item">
+                        <div class="highlight-head"><span>SEBI Compliance</span> <span style="color:var(--text-muted)">90%</span></div>
+                        <div class="prog-bar"><div class="prog-fill" style="width: 90%; background: var(--safe);"></div></div>
+                    </div>
+                    <div class="highlight-item">
+                        <div class="highlight-head"><span>MCA Compliance</span> <span style="color:var(--text-muted)">65%</span></div>
+                        <div class="prog-bar"><div class="prog-fill" style="width: 65%; background: var(--medium);"></div></div>
+                    </div>
+                </div>
+            </div>
+            
+            <h2 style="font-size: 1.25rem; margin-top: 1rem; margin-bottom: 0.5rem;">Recent Analysis Preview</h2>
+            <div class="card" style="padding: 0;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Regulator</th>
+                            <th>Status</th>
+                            <th>Risk Level</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Oct 20, 2024</td>
+                            <td>RBI</td>
+                            <td><span class="badge badge-high">Non-Compliant</span></td>
+                            <td style="color: var(--high); font-weight: 600;">HIGH</td>
+                            <td><button class="btn-sm" onclick="switchView('reports')">View details</button></td>
+                        </tr>
+                        <tr>
+                            <td>Oct 15, 2024</td>
+                            <td>SEBI</td>
+                            <td><span class="badge badge-safe">Compliant</span></td>
+                            <td style="color: var(--safe); font-weight: 600;">LOW</td>
+                            <td><button class="btn-sm" onclick="switchView('reports')">View details</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. RUN ANALYSIS VIEW -->
+        <div id="view-run-analysis" class="view">
+            <div class="analysis-container">
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-title" style="font-size: 1.25rem;">Initiate Regulatory Scan</div>
+                    <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">Select a regulator to fetch the latest guidelines and run an AI-powered compliance impact assessment.</p>
+                    
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                        <select id="regulator-select" class="select-input">
+                            <option value="RBI">RBI - Reserve Bank of India</option>
+                            <option value="SEBI">SEBI - Securities & Exchange Board</option>
+                            <option value="MCA">MCA - Ministry of Corporate Affairs</option>
+                        </select>
+                        <button class="btn-primary" id="run-btn" onclick="runAnalysis()">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            Run Compliance Analysis
+                        </button>
+                    </div>
+                    
+                    <div id="loading" style="display: none; padding: 2rem; text-align: center;">
+                        <svg style="animation: spin 1s linear infinite; color: var(--text-dark); margin-bottom: 1rem;" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+                        <div style="font-weight: 600;">Analyzing regulations...</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Extracting texts, cross-referencing company profile, and estimating business impact.</div>
+                    </div>
+                    <div id="error" style="display: none; color: var(--high); background: #fef2f2; padding: 1rem; border-radius: 8px; margin-top: 1rem;"></div>
+                </div>
+
+                <!-- Report Output Section -->
+                <div id="report-output" class="report-section">
+                    <div id="res-banner" class="status-banner safe">
+                        <div class="banner-title" id="res-status">COMPLIANT</div>
+                        <div class="banner-subtitle">Risk Level: <span id="res-risk">LOW</span></div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="data-card">
+                            <div class="data-label">Regulation Changes</div>
+                            <div class="data-value" id="res-changed">No recent changes detected in the scanned parameters.</div>
+                        </div>
+                        <div class="data-card" style="border-left: 4px solid var(--high);">
+                            <div class="data-label">Estimated Financial Risk</div>
+                            <div class="data-value financial" id="res-penalty">₹0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="data-label">Business Impact Assessment</div>
+                        <div class="data-value" id="res-impact">No structural business impact anticipated based on current filings.</div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="data-label">Recommended Actions</div>
+                        <div class="data-value" id="res-actions" style="padding-left: 1rem;">
+                            <li>Maintain current operational workflows.</li>
+                            <li>Awaiting next quarterly notice.</li>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. REPORTS VIEW -->
+        <div id="view-reports" class="view">
+            <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem; margin-top: -0.5rem;">Historical Reports</h2>
+            <div class="card" style="padding: 0;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date generated</th>
+                            <th>Regulator</th>
+                            <th>Compliance Status</th>
+                            <th>Risk Level</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Oct 20, 2026</td>
+                            <td>RBI</td>
+                            <td><span class="badge badge-high">Non-Compliant</span></td>
+                            <td style="color: var(--high); font-weight: 600;">HIGH</td>
+                            <td><button class="btn-sm">View Full Report</button></td>
+                        </tr>
+                        <tr>
+                            <td>Sep 12, 2026</td>
+                            <td>SEBI</td>
+                            <td><span class="badge badge-med">Pending Review</span></td>
+                            <td style="color: var(--medium); font-weight: 600;">MEDIUM</td>
+                            <td><button class="btn-sm">View Full Report</button></td>
+                        </tr>
+                        <tr>
+                            <td>Aug 05, 2026</td>
+                            <td>MCA</td>
+                            <td><span class="badge badge-safe">Compliant</span></td>
+                            <td style="color: var(--safe); font-weight: 600;">LOW</td>
+                            <td><button class="btn-sm">View Full Report</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. ALERTS VIEW -->
+        <div id="view-alerts" class="view">
+            <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem; margin-top: -0.5rem;">Active Risk Alerts</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">Displaying HIGH and MEDIUM risk anomalies.</p>
+            
+            <div class="grid-2">
+                <div class="card alert-card high">
+                    <h4 style="color: var(--high);">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        Capital Adequacy Ratio Shortfall
+                    </h4>
+                    <p style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--text-dark);">New RBI mandate requires 15% minimum tier-1 capital. System estimates current pool at 13.2%.</p>
+                    <div style="font-size: 0.85rem; font-weight: 600;">Action Required: Inject Tier-1 Capital before Q3 filing.</div>
+                </div>
+                
+                <div class="card alert-card medium">
+                    <h4 style="color: var(--medium);">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        Board Resolution Pending
+                    </h4>
+                    <p style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--text-dark);">MCA filings indicate missing signatures on the annual general meeting records.</p>
+                    <div style="font-size: 0.85rem; font-weight: 600;">Action Required: Upload signed minutes to portal.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. DOCUMENTS VIEW -->
+        <div id="view-documents" class="view">
+            <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem; margin-top: -0.5rem;">Document Repository</h2>
+            <div class="card" style="padding: 0;">
+                <div style="padding: 1rem;; border-bottom: 1px solid var(--border-color);">
+                    <input type="text" class="select-input" style="width: 100%; max-width: none;" placeholder="Search circulars, amendments, reports...">
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Document Title</th>
+                            <th>Source</th>
+                            <th>Date Published</th>
+                            <th>Link</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight: 500;">Master Direction - Non-Banking Financial Company</td>
+                            <td>RBI</td>
+                            <td>Oct 19, 2026</td>
+                            <td><button class="btn-sm">View PDF</button></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 500;">Listing Obligations and Disclosure Requirements</td>
+                            <td>SEBI</td>
+                            <td>Sep 02, 2026</td>
+                            <td><button class="btn-sm">View PDF</button></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 500;">Companies Act 2013 - Schedule III Amendment</td>
+                            <td>MCA</td>
+                            <td>Apr 14, 2026</td>
+                            <td><button class="btn-sm">View PDF</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 6. SETTINGS VIEW -->
+        <div id="view-settings" class="view">
+            <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem; margin-top: -0.5rem;">Company Configuration</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">This data is used by the AI Agent to accurately assess regulatory impact.</p>
+            
+            <div class="card" style="max-width: 600px;">
+                <div class="form-group">
+                    <label class="form-label">Company Type</label>
+                    <select class="form-input">
+                        <option>NBFC (Non-Banking Financial Company)</option>
+                        <option>Commercial Bank</option>
+                        <option>Payment Aggregator</option>
+                        <option>Listed Corporate</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Total Capital Base (₹)</label>
+                    <input type="text" class="form-input" value="50,000,000">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Active Services & Offerings</label>
+                    <textarea class="form-input" rows="4">Consumer lending, Digital wallets, Micro-finance</textarea>
+                </div>
+                <button class="btn-primary" style="margin-top: 1rem;">Save Configuration</button>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<style>
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+</style>
+
+<script>
+    // SPA Routing
+    const pageTitles = {
+        'dashboard': 'Compliance Hub',
+        'run-analysis': 'Analyzer Console',
+        'reports': 'Historical Reports',
+        'alerts': 'Risk Alerts',
+        'documents': 'Document Repository',
+        'settings': 'Company Settings'
+    };
+
+    function switchView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.sidebar-item').forEach(v => v.classList.remove('active'));
+        
+        document.getElementById('view-' + viewId).classList.add('active');
+        document.getElementById('nav-' + viewId).classList.add('active');
+        document.getElementById('page-title').innerText = pageTitles[viewId];
+    }
+
+    // Run Analysis Logic
+    async function runAnalysis() {
+        const btn = document.getElementById('run-btn');
+        const select = document.getElementById('regulator-select');
+        const output = document.getElementById('report-output');
+        const loader = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        
+        btn.disabled = true;
+        output.style.display = 'none';
+        errorDiv.style.display = 'none';
+        loader.style.display = 'block';
+
+        try {
+            const apiRes = await fetch(`/run-agent?regulator=${encodeURIComponent(select.value)}`);
+            const data = await apiRes.json();
+            
+            if(data.error) throw new Error(data.error);
+
+            // Populate Report
+            const sBanner = document.getElementById('res-banner');
+            document.getElementById('res-status').innerText = data.compliance_status || "UNKNOWN";
+            
+            sBanner.className = 'status-banner';
+            if(data.compliance_status === 'COMPLIANT') sBanner.classList.add('safe');
+            else if(data.compliance_status === 'NON-COMPLIANT' || data.compliance_status === 'NON COMPLIANT') sBanner.classList.add('high');
+            else sBanner.classList.add('medium');
+
+            document.getElementById('res-risk').innerText = data.risk_level || "-";
+            document.getElementById('res-changed').innerText = data.regulation_change || "No regulation changes identified.";
+            document.getElementById('res-impact').innerText = data.business_impact || "No impact identified.";
+            document.getElementById('res-penalty').innerText = data.estimated_risk || "₹0";
+            
+            // Format bullet points for Recommended Actions
+            let actionsRaw = data.recommended_actions || "No immediate action required.";
+            let formattedActions = actionsRaw.split('\n').filter(l => l.trim().length > 0).map(l => `<li>${l.replace(/^[-*]\s*/,'')}</li>`).join('');
+            if(!formattedActions.includes('<li>')) formattedActions = `<li>${actionsRaw}</li>`;
+            document.getElementById('res-actions').innerHTML = `<ul style="padding-left:1.2rem; display:flex; flex-direction:column; gap:0.5rem; margin:0;">${formattedActions}</ul>`;
+
+            loader.style.display = 'none';
+            output.style.display = 'flex';
+        } catch (e) {
+            loader.style.display = 'none';
+            errorDiv.innerText = `Analysis Failed: ${e.message}`;
+            errorDiv.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>

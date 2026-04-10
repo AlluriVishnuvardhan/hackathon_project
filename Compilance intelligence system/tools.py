@@ -37,7 +37,7 @@ def scrape_rbi(limit: int = 5) -> list[dict]:
         return True
 
     try:
-        response = requests.get(index_url, headers=headers, timeout=20)
+        response = requests.get(index_url, headers=headers, timeout=60, verify=False)
         response.raise_for_status()
     except Exception as e:
         print(f"[ERROR] Fetching index failed: {e}")
@@ -59,7 +59,7 @@ def scrape_rbi(limit: int = 5) -> list[dict]:
     results = []
     for detail_url in circular_links:
         try:
-            res = requests.get(detail_url, headers=headers, timeout=20)
+            res = requests.get(detail_url, headers=headers, timeout=60, verify=False)
             res.raise_for_status()
             detail_soup = BeautifulSoup(res.text, "html.parser")
         except Exception:
@@ -112,7 +112,7 @@ def download_pdf(pdf_url: str, file_name: str, output_dir: str = "pdfs") -> Opti
     }
 
     try:
-        response = requests.get(pdf_url, headers=headers, timeout=20, stream=True)
+        response = requests.get(pdf_url, headers=headers, timeout=60, stream=True, verify=False)
         response.raise_for_status()
 
         with open(file_path, "wb") as f:
